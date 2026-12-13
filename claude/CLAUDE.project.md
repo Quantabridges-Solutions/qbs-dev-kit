@@ -71,6 +71,10 @@ First-time infra setup: see `infra/terraform/README.md`.
 
 Feature specs and plans live under `specs/NNN-slug/` (`spec.md`, `plan.md`, `tasks.md`). See `docs/sdd-workflow.md`. Bootstrap a folder with `./scripts/sdd/new-feature.sh <slug>`. Principles: `docs/qbs-constitution.md`.
 
+## Engineering behaviour
+
+Surface material assumptions, define observable success, reuse existing patterns and make the smallest complete change. Diagnose root causes before patching. Completion requires fresh build/test/check evidence. Never simplify away tenant isolation, authorization, payment integrity, validation, accessibility, auditability or observability.
+
 ## Notes
 <!-- Add project-specific context here that Claude should know every session -->
 <!-- Examples: external API quirks, business rules, special auth flows, known issues -->

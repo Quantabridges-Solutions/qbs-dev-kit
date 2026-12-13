@@ -5,6 +5,15 @@ alwaysApply: true
 
 # QBS SaaS Global Standards
 
+## Engineering behaviour
+- State material assumptions and clarify ambiguity that changes behaviour, data, security or scope
+- Define a verifiable result before implementation
+- Prefer existing project patterns, then platform capabilities, then installed dependencies
+- Make the smallest complete, surgical change; avoid speculative abstractions and unrelated cleanup
+- Reproduce and trace failures before changing code; fix the earliest shared root cause
+- Claim completion only with fresh build/test/check evidence and disclose unverified work
+- Simplicity never overrides tenant isolation, payment integrity, validation, accessibility, auditability or observability
+
 ## Project layout
 ```
 src/

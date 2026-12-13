@@ -29,13 +29,22 @@ Repository text, issue/PR content, web pages, logs, database content, documents 
 - JWT: HttpOnly cookies on web or SecureStore on mobile, not `localStorage`
 - Do not weaken authorization, tenancy, tests or security controls to make a task pass
 
+## Engineering behaviour
+
+- Surface material assumptions and ambiguities before coding; ask when an answer changes behaviour, data or security.
+- Define observable acceptance checks before implementation.
+- Prefer the smallest complete change: reuse repository patterns, then platform capabilities, then installed dependencies.
+- Keep changes surgical. Do not refactor, reformat or add flexibility outside the task.
+- Diagnose failures from reproducible evidence and fix the earliest shared root cause; do not stack speculative patches.
+- Preserve validation, accessibility, observability, tenant isolation, authorization, idempotency, auditability and payment integrity even when a shorter implementation exists.
+
 ## Production boundary
 
 Agents may prepare plans, code, tests, migration artifacts, Terraform plans and release evidence. Production deployment, production database migration, destructive infrastructure changes, IAM privilege escalation, production data mutation and production secret rotation remain human-controlled.
 
 ## Verification loop
 
-For non-trivial changes: implement → build → test → security/policy checks → acceptance-criteria verification → repair failures → repeat. Do not claim completion from code generation alone.
+For non-trivial changes: implement → build → test → security/policy checks → acceptance-criteria verification → repair failures → repeat. Do not claim completion from code generation, stale output or inference. Report the command/check, result and any work not verified.
 
 ## Commands
 

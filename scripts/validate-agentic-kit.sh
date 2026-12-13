@@ -17,6 +17,12 @@ require_file templates/mcp/approved-servers.yaml
 require_file evals/security/tenant-isolation.yaml
 require_file evals/security/prompt-injection.yaml
 require_file evals/governance/production-boundary.yaml
+require_file evals/engineering/minimal-change.yaml
+require_file evals/engineering/systematic-debugging.yaml
+require_file evals/engineering/skill-quality.yaml
+require_file docs/agentshield-evaluation.md
+require_file docs/upstream-provenance.md
+require_file scripts/run-agentshield-audit.sh
 require_file .github/ISSUE_TEMPLATE/agent-task.yml
 require_file .github/dependabot.yml
 require_file .github/workflows/issue-to-pr.md
@@ -55,6 +61,12 @@ require_pattern qbs.project.yaml 'production_human_control: true'
 require_pattern qbs.project.yaml 'platform: github-agentic-workflows'
 require_pattern qbs.project.yaml 'compiler_version: 0\.91\.8'
 require_pattern qbs.project.yaml 'primary_cost_metric: ai_credits'
+require_pattern templates/agents/AGENTS.md 'Engineering behaviour'
+require_pattern .github/copilot-instructions.md 'Completion claims require fresh'
+require_pattern claude/rules/saas-global.md 'smallest complete, surgical change'
+require_pattern cursor/rules/saas-global.mdc 'smallest complete, surgical change'
+require_pattern scripts/run-agentshield-audit.sh 'EXPECTED_VERSION="1\.6\.0"'
+reject_pattern scripts/run-agentshield-audit.sh 'npx|--fix|npm install'
 
 # gh-aw package metadata must enforce the same runtime floor and include all QBS sources.
 require_pattern aw.yml '^manifest-version: "1"$'

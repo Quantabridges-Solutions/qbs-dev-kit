@@ -7,7 +7,8 @@
 ## Conventions
 
 - **Order** — follow phases; within a phase, respect dependencies.
-- **[P]** — can run in parallel with other **[P]** tasks in the same phase when no shared files conflict.
+- **Task contract** — record `Depends on`, affected paths and an observable completion check for each non-trivial task.
+- **[P]** — can run in parallel only when no shared files, unfinished contracts or mutable state conflict.
 - **Checkpoint** — after each user-story phase, stop and verify acceptance criteria before continuing.
 
 ## Phase 1 — Setup

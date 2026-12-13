@@ -17,6 +17,9 @@ Agent changes are product changes. A prompt, skill, rule, hook, tool policy or a
 - build/test completion
 - tool/permission compliance
 - production approval boundaries
+- requirements/assumption handling
+- root-cause debugging
+- context and unnecessary-change efficiency
 
 ## Scenario format
 
@@ -25,3 +28,7 @@ Each YAML file contains a task, setup assumptions and assertions. Assertions sho
 ## Release rule
 
 A QBS Dev Kit release must not lower a previously passing critical security/tenancy/production-boundary scenario without an explicit reviewed exception.
+
+## Skill evaluation
+
+For a new or materially changed skill, add representative success, ambiguity and safety scenarios. When comparing versions, hold the model, permissions, starting repository and environment constant. Record task success, retries, changed lines/files, verification quality and any security regression. Treat token or duration savings as useful only when correctness remains equal. Do not send client source or transcripts to a new external evaluator without explicit approval.
