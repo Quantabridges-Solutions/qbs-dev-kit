@@ -8,6 +8,8 @@ license: CC-BY-ND-4.0
 
 After scaffolding production code (`dotnet-*-feature`, `react-web-saas`), add tests in the same change whenever behaviour is non-trivial.
 
+For a defect, first add the smallest test that fails for the reported behaviour, confirm the failure is relevant, then fix the root cause and rerun the focused and proportionate wider suites. Do not write a test that merely mirrors the implementation.
+
 ## API — xUnit + WebApplicationFactory
 
 Prefer one test project: `{PascalName}.Api.Tests` (or `{PascalName}.Tests`).

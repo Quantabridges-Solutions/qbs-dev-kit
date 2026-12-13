@@ -10,4 +10,7 @@ Core rules:
 - Use EF Core CLI-generated migrations only. Production migration execution requires a human approval gate.
 - Production deploys, destructive infrastructure changes, IAM escalation and production data writes are human-controlled.
 - Prefer the smallest complete change. Build and run relevant tests after edits; repair failures before claiming completion.
+- State material assumptions, reuse existing patterns and keep the diff surgical; avoid speculative abstractions, dependencies and unrelated cleanup.
+- For defects, reproduce and trace the root cause before patching. Add a focused regression check when practical.
+- Completion claims require fresh command/check evidence and disclosure of anything not verified.
 - For non-trivial work, follow the SDD artifacts under `specs/NNN-slug/` and report evidence against acceptance criteria.

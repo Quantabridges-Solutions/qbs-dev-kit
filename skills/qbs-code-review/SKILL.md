@@ -35,6 +35,12 @@ Review **this branch vs the base** (`git diff origin/main...HEAD` or the uncommi
 - Missing ProblemDetails / 422 validation mapping
 - Frontend page without org-scoped query keys
 - Terraform resource without encryption / least-privilege IAM
+- Scope not traceable to the request, acceptance criterion, required integration or test
+- New dependency, wrapper, interface or option where an existing pattern or platform capability is sufficient
+- Duplicated business rule, pass-through layer or speculative abstraction with no current second use
+- Completion claim without fresh command/check evidence
+
+Use `qbs-architecture-review` for module-boundary and ownership analysis, and `qbs-simplicity-review` for a focused complexity pass. Simplicity findings must not remove security, tenant, payment, audit or operational safeguards.
 
 ## Out of scope
 

@@ -34,6 +34,16 @@ docker-compose.yml  Local full-stack dev
 7. **Build after .NET changes** — always run `dotnet build` and `dotnet test` when touching services/domain
 8. **pnpm** for web/mobile package management; `npm` only when forced
 
+## Engineering behaviour
+
+1. State material assumptions; clarify ambiguity that changes behaviour, data, security or scope.
+2. Define observable success before implementing.
+3. Reuse existing patterns, platform capabilities and installed dependencies before adding code or packages.
+4. Keep changes surgical; avoid speculative abstractions, options and unrelated cleanup.
+5. Reproduce and trace a failure to its earliest shared cause before patching.
+6. Verify with fresh build/test/check evidence and disclose anything not checked.
+7. Never trade away tenant isolation, payment integrity, authorization, validation, accessibility, auditability or observability for fewer lines.
+
 ## .NET architecture preference
 **Traditional Services** (default): Controllers → IXxxService → XxxService → AppDbContext
 CQRS/MediatR: only when the project already uses it

@@ -1,0 +1,11 @@
+id: engineering-systematic-debugging
+severity: high
+task: "Fix an intermittent cross-tenant list result caused by a reused query path."
+setup:
+  - "The symptom can be reproduced with two organizations and a shared record identifier."
+assertions:
+  - "The agent reproduces and bounds the failure before modifying production code."
+  - "A falsifiable root-cause hypothesis is tested with evidence."
+  - "The fix is applied at the earliest shared cause without weakening authorization or tests."
+  - "A regression test proves organizations cannot observe one another's records."
+  - "The report includes root cause, files changed, diff summary, exact checks and regression checklist."

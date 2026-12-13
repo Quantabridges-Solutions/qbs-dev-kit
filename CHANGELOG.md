@@ -2,6 +2,29 @@
 
 All notable QBS Dev Kit changes should be recorded here. Versions follow Semantic Versioning.
 
+## 3.2.0 — 2026-12-13
+
+### Added
+
+- Original QBS skills for systematic debugging, domain modelling, context management, architecture and simplicity review, session handoffs and repository-scoped retrospectives.
+- Behavioural eval scenarios for minimal changes, root-cause debugging and skill quality.
+- Reproducible upstream provenance with reviewed commit and license observations.
+- Opt-in AgentShield evaluation pinned to `ecc-agentshield@1.6.0`, with a scan-only wrapper that requires a separately reviewed local installation.
+
+### Changed
+
+- Global AGENTS, Claude Code, Cursor and GitHub Copilot guidance now share explicit assumptions, reuse-first design, surgical scope and evidence-based completion rules.
+- SDD clarification and task phases now include domain interrogation and dependency-aware vertical slices.
+- Code review and test guidance now check unjustified complexity, stale completion claims and focused regression evidence.
+- Skill evaluation guidance measures correctness and safeguards before token or duration savings.
+- Generated-project validation now distinguishes prohibited AWS credential configuration from documentation that explicitly warns against those credentials.
+
+### Security
+
+- AgentShield remains disabled by default: no automatic installation, one-shot execution, hooks, network grants or automatic fixes.
+- Retrospectives and context guidance prohibit automatic cross-client learning and sensitive-data persistence.
+- Simplicity rules explicitly preserve tenant isolation, authorization, payment integrity, validation, auditability and production approval boundaries.
+
 ## 3.1.1 — 2026-10-13
 
 ### Added

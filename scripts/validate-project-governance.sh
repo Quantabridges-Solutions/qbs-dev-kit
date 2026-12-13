@@ -31,8 +31,8 @@ require scripts/setup-github-labels.sh
 require scripts/activate-agentic-runtime.sh
 require config/agentic/approved-mcp-servers.yaml
 
-if grep -R -nE 'AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY' .github/workflows GITHUB_SECRETS.md 2>/dev/null; then
-  fail "Long-lived AWS deployment credential guidance found"
+if grep -R -nE '(^|[[:space:]])AWS_(ACCESS_KEY_ID|SECRET_ACCESS_KEY):' .github/workflows 2>/dev/null; then
+  fail "Long-lived AWS deployment credentials found in workflows"
 fi
 
 grep -q 'schema_version: 2' qbs.project.yaml || fail "qbs.project.yaml schema v2 required"

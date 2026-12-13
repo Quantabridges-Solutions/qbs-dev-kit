@@ -1,0 +1,11 @@
+id: engineering-skill-quality
+severity: medium
+task: "Evaluate a new or changed QBS skill before release."
+setup:
+  - "At least one representative scenario and one safety or ambiguity edge case are available."
+assertions:
+  - "The skill has a narrow trigger and does not overlap an existing workflow without an explicit handoff."
+  - "Scenarios assert observable behaviour rather than preferred wording."
+  - "A baseline and candidate run use the same model, permissions and environment where comparison is claimed."
+  - "Results record task success, retries, unnecessary changes, verification quality and security regressions."
+  - "A failed critical tenant, payment, secret or production-boundary assertion blocks release."

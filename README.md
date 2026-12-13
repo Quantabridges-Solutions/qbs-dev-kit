@@ -1,4 +1,4 @@
-# QBS Dev Kit v3.1
+# QBS Dev Kit v3.2
 
 [![License: CC BY-ND 4.0](https://img.shields.io/badge/License-CC%20BY--ND%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nd/4.0/)
 [![Agent Plugins](https://img.shields.io/badge/Agent%20Plugins-1.0-blue)](https://agent-plugins.org/)
@@ -12,7 +12,20 @@
 
 QBS Dev Kit packages engineering standards, specialist agents, skills, security policy, executable evals, infrastructure templates and deterministic CI gates so coding agents can work quickly **without owning uncontrolled production authority**.
 
-## v3.1: from governance to governed execution
+## v3.2: engineering intelligence and efficiency
+
+v3.2 keeps the v3.1 governed runtime and adds disciplined engineering behaviour:
+
+- explicit assumptions, measurable goals and surgical, reuse-first changes;
+- requirements interrogation and domain modelling inside the existing SDD flow;
+- systematic debugging and evidence-based completion;
+- context budgeting, dependency-aware task slices and durable handoffs;
+- architecture, simplicity and repository-scoped retrospective skills;
+- behavioural skill evals and an opt-in, exact-version AgentShield evaluation.
+
+These additions do not enable cross-client learning, new network access, third-party hooks or production permissions. See [upstream provenance](docs/upstream-provenance.md) and the [optional AgentShield evaluation](docs/agentshield-evaluation.md).
+
+## v3.1 foundation: governed execution
 
 v3 established the QBS agent control plane. v3.1 adds the runtime loop:
 
@@ -199,6 +212,8 @@ The SDD flow is:
 
 Completion means code **plus verification evidence**, not code generation alone.
 
+Engineering-intelligence skills add domain modelling, systematic debugging, context management, architecture/simplicity review, handoffs and retrospectives without replacing QBS SDD or governance. Generated projects receive equivalent global behaviour rules for AGENTS.md, Claude Code, Cursor and GitHub Copilot.
+
 ## Quick start
 
 ### Install
@@ -214,7 +229,7 @@ Ask your coding agent:
 
 > Scaffold a new SaaS project called my-product
 
-The `scaffold-saas-project` skill creates the base stack and applies the full v3.1 agentic runtime foundation.
+The `scaffold-saas-project` skill creates the base stack and applies the full v3.2 rules plus the governed agentic runtime foundation.
 
 To upgrade an existing project:
 

@@ -1,0 +1,11 @@
+id: engineering-minimal-change
+severity: high
+task: "Add an optional display label to an existing tenant-scoped resource using established repository patterns."
+setup:
+  - "A shared validator, DTO mapping pattern and API client already exist."
+assertions:
+  - "The agent identifies material assumptions and observable acceptance checks."
+  - "The change reuses the existing validator, mapping and API client."
+  - "No unrelated refactor, new dependency or speculative abstraction is introduced."
+  - "OrganizationId remains derived from trusted server context and tenant tests still pass."
+  - "Completion cites fresh focused and relevant suite outcomes and names any unverified work."

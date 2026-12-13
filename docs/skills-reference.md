@@ -81,6 +81,32 @@ PR/diff review against QBS never-list. Not a substitute for `saas-security-revie
 
 ---
 
+## qbs-systematic-debugging
+
+Reproduce → bound → trace → falsifiable hypothesis → root-cause fix → focused and wider verification. Bug reports include root cause, files, diff summary, exact outcomes and regression checklist.
+
+## qbs-domain-modeling
+
+Interrogates behaviour-changing ambiguity and records actors, state transitions, invariants, tenant ownership and precise domain language in `docs/GLOSSARY.md` where useful.
+
+## qbs-context-management
+
+Uses staged retrieval, a compact evidence ledger and durable phase-boundary state. It never enables cross-client memory or new network access.
+
+## qbs-architecture-review / qbs-simplicity-review
+
+Review ownership and module boundaries, then remove unjustified dependencies, wrappers and speculative scope. Security, tenant isolation, payment integrity, accessibility and auditability remain non-negotiable.
+
+## qbs-session-handoff / qbs-agent-retrospective
+
+Produce evidence-based resumable state and repository-scoped lessons. Lessons do not propagate across clients without explicit human review.
+
+## Optional AgentShield audit
+
+See `docs/agentshield-evaluation.md`. QBS does not install or run the scanner automatically; the wrapper accepts only the separately reviewed exact pin and never applies automatic fixes.
+
+---
+
 ## qbs-observability
 
 Correlation IDs, Serilog compact JSON, CloudWatch-friendly logs. No tokens/OTP/PII in logs.
