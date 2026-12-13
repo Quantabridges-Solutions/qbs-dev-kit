@@ -3,7 +3,7 @@
 {One-line description of what this SaaS product does.}
 
 ## Stack
-- **Backend**: .NET 8, EF Core, PostgreSQL, Redis, JWT — hosted on AWS Lambda
+- **Backend**: .NET 10, EF Core, PostgreSQL, Redis, JWT — hosted on AWS Lambda
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS v4 — hosted on S3/CloudFront
 - **Mobile**: React Native, Expo — distributed via EAS
 - **Infra**: Terraform (AWS), GitHub Actions

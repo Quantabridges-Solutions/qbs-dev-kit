@@ -17,7 +17,7 @@ alwaysApply: true
 ## Project layout
 ```
 src/
-  backend/          # .NET 8 API
+  backend/          # .NET 10 API
   frontend/         # React (Vite + TypeScript)
   mobile/           # React Native (Expo)
 infra/terraform/    # AWS infrastructure

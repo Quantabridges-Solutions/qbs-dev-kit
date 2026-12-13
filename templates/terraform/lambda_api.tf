@@ -39,8 +39,8 @@ resource "aws_iam_role_policy_attachment" "api_lambda_vpc" {
 resource "aws_lambda_function" "api" {
   function_name = local.lambda_function_name
   role          = aws_iam_role.api_lambda.arn
-  handler       = "{Project}.API"  # Replace with your project name, e.g. InvoiceFlow.API
-  runtime       = "dotnet8"
+  handler       = "{PascalName}.Api"        # assembly name; use <Assembly>::<Type>::<Method> once a Lambda entry point is wired
+  runtime       = "dotnet10"                 # .NET 10 managed runtime (AWS shipped dotnet10 in January 2026)
   architectures = ["x86_64"]
 
   filename         = data.archive_file.lambda_bootstrap.output_path

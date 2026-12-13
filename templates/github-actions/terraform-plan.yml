@@ -1,9 +1,14 @@
 # Terraform fmt + plan on infra changes (no apply).
 #
-# Optional secrets for remote state / AWS:
-#   AWS_ACCESS_KEY_ID
-#   AWS_SECRET_ACCESS_KEY
-#   AWS_REGION
+# AWS access uses GitHub OIDC and a scoped role — never long-lived access keys.
+#
+# Required repository/environment variables:
+#   AWS_PLAN_ROLE_ARN   IAM role trusted by GitHub OIDC (read + plan permissions)
+#   AWS_REGION          e.g. eu-west-1
+#
+# fmt and validate always run. init and plan run with the OIDC role; without
+# AWS_PLAN_ROLE_ARN the plan is skipped so the workflow still catches syntax and
+# formatting problems before AWS is wired up.
 
 name: Terraform plan
 
@@ -20,6 +25,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   plan:
@@ -35,14 +41,18 @@ jobs:
         with:
           terraform_version: "1.6.6"
 
+      - name: Configure AWS credentials using OIDC
+        if: vars.AWS_PLAN_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: qbs-tfplan-${{ github.run_id }}
+
       - name: Terraform fmt
         run: terraform fmt -check -recursive
 
       - name: Terraform init
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: ${{ secrets.AWS_REGION }}
         run: |
           if [ -f backend.tf ]; then
             terraform init -input=false
@@ -55,15 +65,8 @@ jobs:
         run: terraform validate
 
       - name: Terraform plan
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: ${{ secrets.AWS_REGION }}
+        if: vars.AWS_PLAN_ROLE_ARN != ''
         run: |
-          if [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then
-            echo "Skipping plan — AWS credentials not set"
-            exit 0
-          fi
           if [ ! -f terraform.tfvars ]; then
             echo "No terraform.tfvars in CI (expected). Skipping plan."
             exit 0

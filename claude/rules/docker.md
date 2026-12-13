@@ -84,16 +84,18 @@ networks:
 ```
 
 ## API Dockerfile
+Drop the `frontend` service (and anything that depends on it) for api-only
+projects — `scripts/scaffold.sh` does this automatically.
 ```dockerfile
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
 RUN dotnet publish -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "{Project}.API.dll"]
+ENTRYPOINT ["dotnet", "{PascalName}.Api.dll"]
 ```
 
 ## Frontend Dockerfile (Vite → Nginx)

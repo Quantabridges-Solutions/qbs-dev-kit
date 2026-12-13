@@ -54,16 +54,23 @@ terraform output lambda_function_name # set as LAMBDA_FUNCTION_NAME secret
 terraform output redis_endpoint       # set ConnectionStrings__Redis when create_elasticache = true
 ```
 
-## Required GitHub secrets (set these after `terraform apply`)
+## Required GitHub configuration (set these after `terraform apply`)
+AWS access uses GitHub OIDC and scoped IAM roles — no long-lived access keys.
+
+Variables:
 ```
-AWS_ACCESS_KEY_ID
-AWS_SECRET_ACCESS_KEY
+AWS_DEPLOY_ROLE_ARN            ← role trusted by GitHub OIDC for API deploys
+AWS_PLAN_ROLE_ARN              ← role trusted by GitHub OIDC for terraform plan
+AWS_FRONTEND_ROLE_ARN          ← role trusted by GitHub OIDC for frontend deploys
 AWS_REGION
 LAMBDA_FUNCTION_NAME           ← terraform output lambda_function_name
 FRONTEND_S3_BUCKET             ← terraform output frontend_bucket
 CLOUDFRONT_DISTRIBUTION_ID     ← terraform output cloudfront_id
 VITE_API_URL                   ← terraform output api_url
-DATABASE_CONNECTION_STRING      ← from RDS outputs (optional)
+```
+Secrets:
+```
+DATABASE_CONNECTION_STRING     ← from RDS outputs (optional, migration workflow only)
 ```
 
 ## Set Lambda environment variables
@@ -83,7 +90,7 @@ aws lambda update-function-configuration \
 
 ## Deploy API manually (bypass GitHub Actions)
 ```bash
-cd src/backend/{Project}.API
+cd src/backend/{PascalName}.Api
 dotnet publish -c Release -r linux-x64 --self-contained false -o /tmp/lambda-publish
 cd /tmp/lambda-publish && zip -qr /tmp/lambda.zip .
 aws lambda update-function-code \

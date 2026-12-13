@@ -9,7 +9,7 @@ alwaysApply: false
 ## Standard stack per SaaS product
 | Component | AWS Service |
 |-----------|------------|
-| API | Lambda (dotnet8) + API Gateway HTTP v2 |
+| API | Lambda (dotnet10) + API Gateway HTTP v2 |
 | Frontend | S3 (private) + CloudFront (OAC) |
 | Database | RDS PostgreSQL (or Aurora Serverless v2) |
 | Cache | ElastiCache Redis (optional; `create_elasticache`) |

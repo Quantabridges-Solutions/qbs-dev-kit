@@ -1,6 +1,6 @@
 ---
 name: scaffold-saas-project
-description: "Scaffold a governed QBS SaaS project (API + React + Expo + Terraform + agentic delivery controls). Ask ONE question (which components?) unless the user already specified them, then run scripts/scaffold.sh, apply the agentic foundation, and run language toolchains with no further questions. Defaults: .NET 8, React+Vite, Expo, Postgres, eu-west-1, Traditional Services. Use when the user says new project, scaffold, bootstrap, or start a new app."
+description: "Scaffold a governed QBS SaaS project (API + React + Expo + Terraform + agentic delivery controls). Ask ONE question (which components?) unless the user already specified them, then run scripts/scaffold.sh, apply the agentic foundation, and run language toolchains with no further questions. Defaults: .NET 10, React+Vite, Expo, Postgres, eu-west-1, Traditional Services. Use when the user says new project, scaffold, bootstrap, or start a new app."
 license: CC-BY-ND-4.0
 ---
 
@@ -50,14 +50,16 @@ The agentic foundation adds specialist agent profiles, permission/tool-risk poli
 
 ## Step 3 — language toolchains
 
-PascalCase `{project_name}` → `{PascalName}`.
+PascalCase `{project_name}` → `{PascalName}`. On .NET 10, `dotnet new sln` writes a
+`{PascalName}.slnx` solution file; the generated Dockerfile copies `*.sln*`, so both
+formats work.
 
 ### Backend — if NEED_API
 
 ```bash
 cd src/backend
 dotnet new sln -n {PascalName}
-dotnet new webapi       -n {PascalName}.Api            -o {PascalName}.Api
+dotnet new webapi       -n {PascalName}.Api            -o {PascalName}.Api --use-controllers
 dotnet new classlib     -n {PascalName}.Application    -o {PascalName}.Application
 dotnet new classlib     -n {PascalName}.Domain         -o {PascalName}.Domain
 dotnet new classlib     -n {PascalName}.Infrastructure -o {PascalName}.Infrastructure
@@ -66,13 +68,26 @@ dotnet add {PascalName}.Api/{PascalName}.Api.csproj reference {PascalName}.Appli
 dotnet add {PascalName}.Application/{PascalName}.Application.csproj reference {PascalName}.Domain/{PascalName}.Domain.csproj
 dotnet add {PascalName}.Infrastructure/{PascalName}.Infrastructure.csproj reference {PascalName}.Domain/{PascalName}.Domain.csproj
 dotnet add {PascalName}.Api/{PascalName}.Api.csproj reference {PascalName}.Infrastructure/{PascalName}.Infrastructure.csproj
-dotnet add {PascalName}.Infrastructure package Npgsql.EntityFrameworkCore.PostgreSQL
-dotnet add {PascalName}.Infrastructure package Microsoft.EntityFrameworkCore.Relational
-dotnet add {PascalName}.Api package Microsoft.EntityFrameworkCore.Design
-dotnet add {PascalName}.Api package Microsoft.AspNetCore.Authentication.JwtBearer
-dotnet add {PascalName}.Api package Scalar.AspNetCore
-dotnet add {PascalName}.Api package StackExchange.Redis
+# Versions are pinned to the .NET 10 wave: an unpinned `dotnet add package`
+# resolves the newest stable release, which can require a later target framework
+# and break the build on net10.0.
+dotnet add {PascalName}.Infrastructure package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.4
+dotnet add {PascalName}.Infrastructure package Microsoft.EntityFrameworkCore.Relational --version 10.0.16
+dotnet add {PascalName}.Api package Microsoft.EntityFrameworkCore.Design --version 10.0.16
+dotnet add {PascalName}.Api package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.16
+dotnet add {PascalName}.Api package Microsoft.AspNetCore.OpenApi --version 10.0.16
+dotnet add {PascalName}.Api package Scalar.AspNetCore --version 3.5.0
+dotnet add {PascalName}.Api package StackExchange.Redis --version 3.5.0
+# Security: JwtBearer 10.0.16 pulls Microsoft.Bcl.Cryptography 10.0.2, which is
+# affected by CVE-2026-128145 (high). Pin the patched 10.0.16 until the framework
+# packages move to it on their own.
+dotnet add {PascalName}.Api package Microsoft.Bcl.Cryptography --version 10.0.16
 cd ../..
+
+API docs: \`AddOpenApi()\`/\`MapOpenApi()\` ship with \`Microsoft.AspNetCore.OpenApi\` on .NET 9+
+only. Scalar does not mount at \`/scalar\` on its own, so map it with the document
+prefix — \`app.MapScalarApiReference(o => o.WithEndpointPrefix("/scalar/{documentName}"));\`
+serves the UI at \`/scalar/v1\`. See \`.claude/rules/dotnet-api.md\`.
 ```
 
 ### Frontend — if NEED_FRONTEND

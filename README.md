@@ -75,7 +75,7 @@ Agents may create code, tests, plans and release evidence within policy. Product
 
 | Layer | Technology | Hosting |
 |---|---|---|
-| API | .NET 8/10, EF Core, PostgreSQL, JWT | AWS Lambda |
+| API | .NET 10, EF Core, PostgreSQL, JWT | AWS Lambda |
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS v4 | S3 + CloudFront |
 | Mobile | React Native, Expo | EAS |
 | Database | PostgreSQL 16 | RDS / Docker |

@@ -1,21 +1,31 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# .NET 10 API image for a QBS project.
+#
+# {PascalName} is substituted by scripts/scaffold.sh with the project's PascalCase
+# name (invoice-flow -> InvoiceFlow), so the generated Dockerfile matches the
+# projects created by `dotnet new` in the scaffold skill ({PascalName}.Api).
+# COPY *.sln* matches both .sln and the .slnx file that `dotnet new sln` writes on .NET 10.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY *.sln ./
-COPY {Project}.API/{Project}.API.csproj {Project}.API/
-COPY {Project}.Application/{Project}.Application.csproj {Project}.Application/
-COPY {Project}.Infrastructure/{Project}.Infrastructure.csproj {Project}.Infrastructure/
-COPY {Project}.Domain/{Project}.Domain.csproj {Project}.Domain/
-RUN dotnet restore
+COPY *.sln* ./
+COPY {PascalName}.Api/{PascalName}.Api.csproj {PascalName}.Api/
+COPY {PascalName}.Application/{PascalName}.Application.csproj {PascalName}.Application/
+COPY {PascalName}.Infrastructure/{PascalName}.Infrastructure.csproj {PascalName}.Infrastructure/
+COPY {PascalName}.Domain/{PascalName}.Domain.csproj {PascalName}.Domain/
+RUN dotnet restore {PascalName}.Api/{PascalName}.Api.csproj
 
 COPY . .
-RUN dotnet publish {Project}.API/{Project}.API.csproj \
+RUN dotnet publish {PascalName}.Api/{PascalName}.Api.csproj \
     -c Release \
     --no-restore \
     -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
+# curl is not in the ASP.NET runtime image; the docker-compose healthcheck probes /health with it.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/publish .
 EXPOSE 5075
-ENTRYPOINT ["dotnet", "{Project}.API.dll"]
+ENTRYPOINT ["dotnet", "{PascalName}.Api.dll"]

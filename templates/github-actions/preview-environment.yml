@@ -39,7 +39,7 @@ jobs:
         if: ${{ hashFiles('src/backend/**/*.csproj') != '' }}
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Build and test backend
         if: ${{ hashFiles('src/backend/**/*.csproj') != '' }}
@@ -153,13 +153,13 @@ jobs:
         if: ${{ hashFiles('src/backend/**/*.csproj') != '' }}
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Publish backend artifact
         if: ${{ hashFiles('src/backend/**/*.csproj') != '' }}
         working-directory: src/backend
         run: |
-          dotnet publish {Project}.API/{Project}.API.csproj \
+          dotnet publish {PascalName}.Api/{PascalName}.Api.csproj \
             -c Release -r linux-x64 --self-contained false \
             -o "${RUNNER_TEMP}/lambda-publish"
           cd "${RUNNER_TEMP}/lambda-publish"

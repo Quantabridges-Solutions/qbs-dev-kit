@@ -2,6 +2,28 @@
 
 All notable QBS Dev Kit changes should be recorded here. Versions follow Semantic Versioning.
 
+## Unreleased
+
+### Changed
+
+- Scaffolding and every template, workflow, image and rule now target .NET 10 (`net10.0`, `dotnet/sdk:10.0`, `dotnet/aspnet:10.0`, `actions/setup-dotnet` `10.0.x`), and the Lambda template uses the `dotnet10` managed runtime, which AWS shipped in January 2026. `dotnet-ef` is pinned to 10.0.16 and the scaffold skill pins NuGet packages to .NET 10-compatible versions so an unpinned `dotnet add package` cannot pull a package that requires a later framework.
+- The scaffold skill creates the API with `dotnet new webapi --use-controllers`, matching the controller-based traditional-services pattern the rules describe.
+- API docs guidance now covers the .NET 9+ OpenAPI surface: `AddOpenApi()`/`MapOpenApi()` plus Scalar mapped with `.WithEndpointPrefix("/scalar/{documentName}")`, served at `/scalar/v1`.
+
+### Security
+
+- The scaffold skill pins `Microsoft.Bcl.Cryptography` to 10.0.16, the patched version for CVE-2026-128145 (high). `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.16 still resolves the affected 10.0.2 transitively, so a freshly scaffolded API raised `NU1903` until the pin.
+
+### Fixed
+
+- The generated `Dockerfile` no longer ships the raw `{Project}.API` placeholder: the template uses `{PascalName}.Api` and `scaffold.sh` substitutes it. It also installs `curl`, which the compose healthcheck needs and the ASP.NET runtime image does not include, and copies `*.sln*` because `dotnet new sln` writes a `.slnx` solution file on .NET 10.
+- The generated `docker-compose.yml` no longer references a `src/frontend` build context in an api-only scaffold, and no longer sets Redis and Resend variables that a fresh API never reads. The obsolete top-level `version` key is gone.
+- The Lambda deploy workflow publishes `{PascalName}.Api`, restores for the `linux-x64` runtime identifier so `dotnet publish --no-restore` resolves, and no longer runs `dotnet restore --locked-mode` without a committed lock file.
+- `terraform-plan.yml` and `deploy-frontend-s3.yml` use GitHub OIDC instead of long-lived access keys, so a generated project passes `validate-project-governance.sh`. The GitHub Actions and AWS/Terraform guidance now documents OIDC roles instead of access-key secrets.
+- `scaffold.sh` now fails if any `{project}`/`{Project}`/`{PascalName}` placeholder survives substitution in generated files, and writes an OIDC-based `GITHUB_SECRETS.md`.
+
+---
+
 ## 3.2.0 — 2026-12-13
 
 ### Added

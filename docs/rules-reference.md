@@ -54,7 +54,7 @@ Traditional services architecture — the pattern used in all QBS production pro
 Controller → IXxxService → XxxService → AppDbContext
 ```
 
-Enforces thin controllers, service interfaces, DTO/model separation, EF Core code-first migrations, Serilog logging, health checks at `/health`, and Scalar docs at `/scalar`.
+Enforces thin controllers, service interfaces, DTO/model separation, EF Core code-first migrations, Serilog logging, health checks at `/health`, and Scalar docs at `/scalar/v1`.
 
 ---
 
@@ -108,7 +108,7 @@ Expo managed workflow with Expo Router. Enforces `Expo.SecureStore` for token st
 
 **Active when:** `infra/**/*.tf`, `terraform/**/*.tf`
 
-Standard AWS stack: Lambda (dotnet8) + API Gateway HTTP v2, S3 + CloudFront (OAC), RDS PostgreSQL, optional ElastiCache Redis. Enforces naming convention (`{project}-{resource}-{env}`), Lambda placeholder bootstrap pattern, SPA CloudFront routing, HTTPS-only, private S3, VPC for Lambda when RDS or Redis is enabled, minimal IAM.
+Standard AWS stack: Lambda (dotnet10) + API Gateway HTTP v2, S3 + CloudFront (OAC), RDS PostgreSQL, optional ElastiCache Redis. Enforces naming convention (`{project}-{resource}-{env}`), Lambda placeholder bootstrap pattern, SPA CloudFront routing, HTTPS-only, private S3, VPC for Lambda when RDS or Redis is enabled, minimal IAM.
 
 ---
 
