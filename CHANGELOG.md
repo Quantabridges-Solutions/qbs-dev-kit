@@ -21,6 +21,11 @@ All notable QBS Dev Kit changes should be recorded here. Versions follow Semanti
 - The Lambda deploy workflow publishes `{PascalName}.Api`, restores for the `linux-x64` runtime identifier so `dotnet publish --no-restore` resolves, and no longer runs `dotnet restore --locked-mode` without a committed lock file.
 - `terraform-plan.yml` and `deploy-frontend-s3.yml` use GitHub OIDC instead of long-lived access keys, so a generated project passes `validate-project-governance.sh`. The GitHub Actions and AWS/Terraform guidance now documents OIDC roles instead of access-key secrets.
 - `scaffold.sh` now fails if any `{project}`/`{Project}`/`{PascalName}` placeholder survives substitution in generated files, and writes an OIDC-based `GITHUB_SECRETS.md`.
+- `elasticache.tf` no longer sets `at_rest_encryption_enabled` on `aws_elasticache_cluster`, which that resource does not accept, so `terraform validate` failed on every scaffold that enabled Redis. The template now records that at-rest and in-transit encryption need an `aws_elasticache_replication_group` instead.
+- The AWS provider is pinned to `~> 6.0`: 5.x does not recognise the `dotnet10` Lambda runtime and rejects the function resource. Validated against provider 6.75.0 on Terraform 1.6.6 and 1.9.8.
+- `lambda_api.tf` is `terraform fmt` clean, and `terraform fmt -check -recursive` passes on a freshly generated `infra/terraform`.
+- The dependency-review workflow skips on private repositories instead of failing every pull request: the action needs GitHub Advanced Security and otherwise reports "Dependency review is not supported on this repository". The workflow notes how to enable it.
+- Dependabot no longer proposes framework-wave major bumps (Microsoft.*, System.*, Npgsql.*, coverlet, xunit, Scalar, Serilog) against a `net10.0` project, so a fresh scaffold is not handed a wave of PRs that conflict with its own package pins. Minor and patch updates stay grouped.
 
 ---
 
