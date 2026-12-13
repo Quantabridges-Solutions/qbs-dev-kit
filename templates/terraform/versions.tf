@@ -3,8 +3,10 @@ terraform {
 
   required_providers {
     aws = {
+      # 6.x is required for the dotnet10 Lambda runtime; 5.x rejects it as an
+      # invalid runtime value.
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
     random = {
       source  = "hashicorp/random"

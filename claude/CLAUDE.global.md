@@ -6,7 +6,7 @@ I build SaaS platforms for Quantabridges Solutions. Every project follows these 
 
 | Layer | Technology | Hosting |
 |-------|-----------|---------|
-| API | .NET 8/10, EF Core, PostgreSQL, Redis, JWT | AWS Lambda |
+| API | .NET 10, EF Core, PostgreSQL, Redis, JWT | AWS Lambda |
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS v4 | S3 + CloudFront |
 | Mobile | React Native, Expo (Expo Router) | EAS (iOS/Android) |
 | Database | PostgreSQL 16 | RDS or local Docker |

@@ -36,13 +36,16 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Require environment-scoped database credential
         run: test -n "${ConnectionStrings__DefaultConnection:-}"
 
       - name: Restore
-        run: dotnet restore --locked-mode
+        # --locked-mode needs a committed packages.lock.json (generate it with
+        # `dotnet restore --use-lock-file`). Without one it fails, so restore
+        # normally; add --locked-mode once lock files are committed.
+        run: dotnet restore
 
       - name: Build
         run: dotnet build --no-restore -c Release
@@ -52,19 +55,19 @@ jobs:
 
       - name: Install EF Core CLI
         run: |
-          dotnet tool install --global dotnet-ef --version 8.0.11
+          dotnet tool install --global dotnet-ef --version 10.0.16
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
       - name: Show pending migration context
         run: >-
           dotnet ef migrations list
-          --project {Project}.Infrastructure/{Project}.Infrastructure.csproj
-          --startup-project {Project}.API/{Project}.API.csproj
+          --project {PascalName}.Infrastructure/{PascalName}.Infrastructure.csproj
+          --startup-project {PascalName}.Api/{PascalName}.Api.csproj
           --no-build
 
       - name: Apply migrations
         run: >-
           dotnet ef database update
-          --project {Project}.Infrastructure/{Project}.Infrastructure.csproj
-          --startup-project {Project}.API/{Project}.API.csproj
+          --project {PascalName}.Infrastructure/{PascalName}.Infrastructure.csproj
+          --startup-project {PascalName}.Api/{PascalName}.Api.csproj
           --no-build

@@ -1,5 +1,11 @@
 name: Dependency Review
 
+# The dependency-review action needs the dependency graph and GitHub Advanced
+# Security. On a private repository without GHAS it fails outright with
+# "Dependency review is not supported on this repository", so the job is skipped
+# there instead of turning every pull request red. Enable GHAS (or make the repo
+# public) to get the check.
+
 on:
   pull_request:
     branches: [main]
@@ -9,6 +15,8 @@ permissions:
 
 jobs:
   dependency-review:
+    # Private repositories without GHAS cannot run this action.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

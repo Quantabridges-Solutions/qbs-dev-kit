@@ -21,6 +21,25 @@ updates:
     groups:
       dotnet-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # This kit targets net10.0. A major bump in these families (EF Core 10 to 11,
+      # Hosting.Abstractions, coverlet, xunit, Scalar) is a framework migration that
+      # has to move with the target framework, not a routine update. Without this a
+      # fresh scaffold gets a wave of PRs that conflict with its own package pins.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "coverlet.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "xunit*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Scalar.AspNetCore"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Serilog.*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /src/frontend

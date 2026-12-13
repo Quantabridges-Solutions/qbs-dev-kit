@@ -5,7 +5,7 @@
 | Tool | Version | Purpose |
 |------|---------|---------|
 | [Cursor](https://cursor.sh) or [Claude Code](https://code.claude.com) | Latest | AI coding agent |
-| [.NET SDK](https://dotnet.microsoft.com/download) | 8.0 or 10.0 | Backend development |
+| [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 | Backend development |
 | [Node.js](https://nodejs.org) | 20+ | Frontend / mobile |
 | [pnpm](https://pnpm.io) | 9+ | Package manager |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop) | Latest | Local full-stack |
@@ -89,13 +89,13 @@ For non-trivial work, use **`qbs-sdd-feature`**: constitution → specify → cl
 
 ```bash
 cd your-project
-cp .env.example .env   # DB_PASSWORD, JWT_KEY, RESEND_API_KEY
+cp .env.example .env   # DB_PASSWORD, JWT_KEY
 docker compose up
 ```
 
 - API: `http://localhost:5075`
 - Frontend: `http://localhost:3000`
-- API docs (Scalar): `http://localhost:5075/scalar`
+- API docs (Scalar): `http://localhost:5075/scalar/v1`
 - Email capture: `http://localhost:5050`
 - Health: `http://localhost:5075/health`
 

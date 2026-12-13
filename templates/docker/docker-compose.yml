@@ -1,9 +1,20 @@
-version: '3.9'
-
-# Replace {project} with your project name (e.g. invoiceflow, legalaid)
-# Replace {PROJECT} with UPPERCASE version for env vars
+# Local development stack for a QBS project.
+#
+# Placeholders are substituted by scripts/scaffold.sh:
+#   {project}  -> project slug (e.g. invoiceflow)
+#   {Project}  -> PascalCase name (e.g. InvoiceFlow)
+#   {PROJECT}  -> uppercase slug, for environment variable prefixes
+#
+# Component-conditional blocks are marked with `# qbs:<name>` / `# /qbs:<name>`
+# comment lines. scripts/scaffold.sh deletes the `api` blocks when the scaffold has
+# no API and the `frontend` block when it has no frontend, so a generated compose
+# file never points at a src/backend or src/frontend context that does not exist.
+#
+# Only variables that something reads are set here. Add ConnectionStrings__Redis
+# or the Resend__* keys when the API starts using caching or email.
 
 services:
+# qbs:api
   # ── PostgreSQL Database ──────────────────────────────────────────────────────
   db:
     image: postgres:16-alpine
@@ -25,7 +36,7 @@ services:
     networks:
       - {project}-net
 
-  # ── Redis Cache ───────────────────────────────────────────────────────────────
+  # ── Redis Cache (local only; read through ConnectionStrings__Redis once caching is wired) ──
   redis:
     image: redis:7-alpine
     container_name: {project}-redis
@@ -46,7 +57,7 @@ services:
     networks:
       - {project}-net
 
-  # ── .NET 8 API Backend ───────────────────────────────────────────────────────
+  # ── .NET 10 API Backend ───────────────────────────────────────────────────────
   api:
     build:
       context: ./src/backend
@@ -55,14 +66,11 @@ services:
     restart: unless-stopped
     environment:
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database={project};Username={project};Password=${DB_PASSWORD:-ChangeMe123!}"
-      ConnectionStrings__Redis: "redis:6379"
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:5075
       Jwt__Key: ${JWT_KEY:-super-secret-jwt-key-min-32-chars!!}
       Jwt__Issuer: {project}-api
       Jwt__Audience: {project}-app
-      Resend__ApiKey: ${RESEND_API_KEY:-re_placeholder}
-      Resend__From: "{Project} <noreply@yourdomain.com>"
       Smtp__Host: smtp4dev
       Smtp__Port: "25"
     ports:
@@ -75,12 +83,14 @@ services:
     networks:
       - {project}-net
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5075/health || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5075/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
+# /qbs:api
 
+# qbs:frontend
   # ── React Frontend (Nginx) ───────────────────────────────────────────────────
   frontend:
     build:
@@ -92,15 +102,20 @@ services:
     restart: unless-stopped
     ports:
       - "3000:80"
+# qbs:frontend-api-dep
     depends_on:
       api:
         condition: service_healthy
+# /qbs:frontend-api-dep
     networks:
       - {project}-net
+# /qbs:frontend
 
+# qbs:api
 volumes:
   postgres_data:
     driver: local
+# /qbs:api
 
 networks:
   {project}-net:

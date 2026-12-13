@@ -62,16 +62,22 @@ resource "aws_elasticache_subnet_group" "redis" {
 resource "aws_elasticache_cluster" "redis" {
   count = var.create_elasticache ? 1 : 0
 
-  cluster_id                 = "${local.prefix}-redis"
-  engine                     = "redis"
-  engine_version             = var.redis_engine_version
-  node_type                  = var.redis_node_type
-  num_cache_nodes            = var.redis_num_cache_nodes
-  port                       = 6379
-  parameter_group_name       = "default.redis7"
-  subnet_group_name          = aws_elasticache_subnet_group.redis[0].name
-  security_group_ids         = [aws_security_group.redis[0].id]
-  at_rest_encryption_enabled = true
+  cluster_id           = "${local.prefix}-redis"
+  engine               = "redis"
+  engine_version       = var.redis_engine_version
+  node_type            = var.redis_node_type
+  num_cache_nodes      = var.redis_num_cache_nodes
+  port                 = 6379
+  parameter_group_name = "default.redis7"
+  subnet_group_name    = aws_elasticache_subnet_group.redis[0].name
+  security_group_ids   = [aws_security_group.redis[0].id]
+
+  # No at-rest/in-transit encryption here: aws_elasticache_cluster does not accept
+  # at_rest_encryption_enabled or transit_encryption_enabled. Encryption at rest and
+  # in transit needs a replication group instead — swap this resource for
+  # aws_elasticache_replication_group (engine "redis", automatic_failover_enabled,
+  # at_rest_encryption_enabled, transit_encryption_enabled) when the data must be
+  # encrypted. The Lambda security-group rules above carry over unchanged.
 }
 
 output "redis_endpoint" {

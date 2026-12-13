@@ -62,6 +62,17 @@ to_pascal() {
 }
 
 PASCAL="$(to_pascal "$PROJECT_NAME")"
+
+# Delete a block delimited by marker comments (used for component-conditional YAML).
+# Markers must stand alone on their line, so prose that mentions them is ignored.
+strip_marked_block() {
+  awk -v s="$2" -v e="$3" '
+    { line = $0; sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line) }
+    line == s { skip = 1; next }
+    line == e { skip = 0; next }
+    !skip
+  ' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+}
 NEED_API=false
 NEED_FRONTEND=false
 NEED_MOBILE=false
@@ -136,20 +147,32 @@ chmod +x .cursor/hooks/*.sh
 cat > .env.example <<EOF
 DB_PASSWORD=change-me
 JWT_KEY=generate-with-openssl-rand-base64-32
-RESEND_API_KEY=re_xxx
 AWS_REGION=${AWS_REGION}
 EOF
 
 if [[ "$NEED_API" = true ]]; then
-  cp "$KIT/templates/docker/Dockerfile.api" src/backend/Dockerfile
+  # The Dockerfile references {PascalName}.Api, matching the dotnet new project names.
+  sed "s/{PascalName}/$PASCAL/g" "$KIT/templates/docker/Dockerfile.api" > src/backend/Dockerfile
 fi
 if [[ "$NEED_FRONTEND" = true ]]; then
   cp "$KIT/templates/docker/Dockerfile.frontend" src/frontend/Dockerfile
   cp "$KIT/templates/docker/nginx.conf" src/frontend/nginx.conf
 fi
 
-sed "s/{project}/$PROJECT_NAME/g; s/{PROJECT}/$(printf '%s' "$PROJECT_NAME" | tr '[:lower:]' '[:upper:]')/g; s/{Project}/$PASCAL/g" \
-  "$KIT/templates/docker/docker-compose.yml" > docker-compose.yml
+# The local stack only makes sense when there is an API or a frontend to run.
+if [[ "$NEED_API" = true || "$NEED_FRONTEND" = true ]]; then
+  sed "s/{project}/$PROJECT_NAME/g; s/{PROJECT}/$(printf '%s' "$PROJECT_NAME" | tr '[:lower:]' '[:upper:]')/g; s/{Project}/$PASCAL/g; s/{PascalName}/$PASCAL/g" \
+    "$KIT/templates/docker/docker-compose.yml" > docker-compose.yml
+  # Drop blocks for components this scaffold does not have, so the file never
+  # references a build context that was not created.
+  if [[ "$NEED_FRONTEND" != true ]]; then
+    strip_marked_block docker-compose.yml '# qbs:frontend' '# /qbs:frontend'
+  fi
+  if [[ "$NEED_API" != true ]]; then
+    strip_marked_block docker-compose.yml '# qbs:api' '# /qbs:api'
+    strip_marked_block docker-compose.yml '# qbs:frontend-api-dep' '# /qbs:frontend-api-dep'
+  fi
+fi
 
 TF_SRC="$KIT/templates/terraform"
 cp "$TF_SRC"/*.tf infra/terraform/
@@ -172,19 +195,56 @@ for f in .github/workflows/*.yml; do
   sed -i.bak "s/{project}/$PROJECT_NAME/g; s/{Project}/$PASCAL/g; s/{PascalName}/$PASCAL/g" "$f" && rm -f "${f}.bak"
 done
 
-cat > GITHUB_SECRETS.md <<EOF
-# Required GitHub Secrets
+# Fail loudly rather than shipping templates with unsubstituted placeholders.
+LEFTOVER="$(grep -rnE '\{(project|Project|PROJECT|PascalName|ProjectName|project_name)\}' \
+  docker-compose.yml .github/workflows 2>/dev/null || true)"
+if [[ "$NEED_API" = true ]]; then
+  LEFTOVER="${LEFTOVER}$(grep -nE '\{(project|Project|PROJECT|PascalName|ProjectName|project_name)\}' src/backend/Dockerfile 2>/dev/null || true)"
+fi
+if [[ -n "$LEFTOVER" ]]; then
+  echo "ERROR: unsubstituted placeholders in generated files:" >&2
+  echo "$LEFTOVER" >&2
+  exit 1
+fi
 
-| Secret | Description |
-|--------|-------------|
-| \`AWS_ACCESS_KEY_ID\` | IAM deploy user key |
-| \`AWS_SECRET_ACCESS_KEY\` | IAM deploy user secret |
+cat > GITHUB_SECRETS.md <<EOF
+# GitHub deployment configuration
+
+AWS access uses GitHub OIDC and scoped IAM roles. Do not create long-lived
+access-key secrets: the kit's governance check rejects workflows that use them.
+
+## Repository or environment variables
+
+| Variable | Purpose |
+|----------|---------|
+| \`AWS_DEPLOY_ROLE_ARN\` | IAM role trusted by GitHub OIDC for API deployment |
+| \`AWS_PLAN_ROLE_ARN\` | IAM role trusted by GitHub OIDC for Terraform plan |
+| \`AWS_FRONTEND_ROLE_ARN\` | IAM role trusted by GitHub OIDC for frontend deploys (frontend only) |
 | \`AWS_REGION\` | e.g. \`${AWS_REGION}\` |
-| \`DB_PASSWORD\` | RDS database password |
-| \`JWT_KEY\` | JWT signing secret (min 32 chars) |
-| \`RESEND_API_KEY\` | Resend email API key |
+| \`LAMBDA_FUNCTION_NAME\` | from: terraform output lambda_function_name |
+| \`FRONTEND_S3_BUCKET\` | from: terraform output frontend_bucket (frontend only) |
+| \`CLOUDFRONT_DISTRIBUTION_ID\` | from: terraform output cloudfront_id (frontend only) |
+| \`VITE_API_URL\` | from: terraform output api_url (frontend only) |
+
+## Repository or environment secrets
+
+| Secret | Purpose |
+|--------|---------|
+| \`DATABASE_CONNECTION_STRING\` | Used only by the manual, approval-gated migration workflow |
 | \`EXPO_TOKEN\` | EAS build token (mobile only) |
+
+Application runtime secrets (JWT signing key, database password, email provider
+keys) belong in the application's secret store, not in GitHub.
 EOF
+
+LOCAL_SERVICES="| API | http://localhost:5075 |
+| API docs (Scalar) | http://localhost:5075/scalar/v1 |
+| Health check | http://localhost:5075/health |
+| Email capture | http://localhost:5050 |"
+if [[ "$NEED_FRONTEND" = true ]]; then
+  LOCAL_SERVICES="${LOCAL_SERVICES}
+| Frontend | http://localhost:3000 |"
+fi
 
 cat > README.md <<EOF
 # ${PASCAL}
@@ -193,21 +253,17 @@ cat > README.md <<EOF
 
 ## Quick start
 \`\`\`bash
-cp .env.example .env   # fill in DB_PASSWORD, JWT_KEY, RESEND_API_KEY
+cp .env.example .env   # fill in DB_PASSWORD and JWT_KEY
 docker compose up
 \`\`\`
 
 ## Services (local)
 | Service | URL |
 |---------|-----|
-| API | http://localhost:5075 |
-| API docs (Scalar) | http://localhost:5075/scalar |
-| Health check | http://localhost:5075/health |
-| Frontend | http://localhost:3000 |
-| Email capture | http://localhost:5050 |
+${LOCAL_SERVICES}
 
 ## Stack
-- **Backend** — .NET 8, EF Core, PostgreSQL, Redis, JWT · AWS Lambda
+- **Backend** — .NET 10, EF Core, PostgreSQL, Redis, JWT · AWS Lambda
 - **Frontend** — React 19, Vite, TypeScript, Tailwind CSS · S3 + CloudFront
 - **Mobile** — React Native, Expo · EAS
 - **Infra** — Terraform (AWS)

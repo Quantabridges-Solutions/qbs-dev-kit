@@ -42,10 +42,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore --locked-mode
+        # --locked-mode needs a committed packages.lock.json (generate it with
+        # `dotnet restore --use-lock-file`). Without one it fails, so restore
+        # normally; add --locked-mode once lock files are committed.
+        run: dotnet restore -r linux-x64
 
       - name: Build
         run: dotnet build --no-restore -c Release
@@ -55,7 +58,7 @@ jobs:
 
       - name: Publish for Lambda (linux-x64)
         run: >-
-          dotnet publish {Project}.API/{Project}.API.csproj
+          dotnet publish {PascalName}.Api/{PascalName}.Api.csproj
           -c Release
           -r linux-x64
           --self-contained false

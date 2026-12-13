@@ -164,12 +164,12 @@ public DbSet<Invoice> Invoices => Set<Invoice>();
 ## After adding a new entity — run migrations
 ```bash
 dotnet ef migrations add Add{EntityName} \
-  --project {Project}.Infrastructure/{Project}.Infrastructure.csproj \
-  --startup-project {Project}.API/{Project}.API.csproj
+  --project {PascalName}.Infrastructure/{PascalName}.Infrastructure.csproj \
+  --startup-project {PascalName}.Api/{PascalName}.Api.csproj
 
 dotnet ef database update \
-  --project {Project}.Infrastructure/{Project}.Infrastructure.csproj \
-  --startup-project {Project}.API/{Project}.API.csproj
+  --project {PascalName}.Infrastructure/{PascalName}.Infrastructure.csproj \
+  --startup-project {PascalName}.Api/{PascalName}.Api.csproj
 
 dotnet build && dotnet test
 ```

@@ -1,5 +1,5 @@
 ---
-description: .NET 8/10 API — traditional services architecture, EF Core, JWT, caching, and conventions
+description: .NET 10 API — traditional services architecture, EF Core, JWT, caching, and conventions
 globs: src/backend/**/*.cs
 alwaysApply: false
 ---
@@ -177,6 +177,20 @@ app.MapHealthChecks("/health", new HealthCheckOptions {
 });
 // Returns 200 JSON with status of each dependency — used by docker-compose + load balancer
 ```
+
+## API docs — OpenAPI + Scalar (dev only)
+```csharp
+// AddOpenApi/MapOpenApi ship with Microsoft.AspNetCore.OpenApi on .NET 9+ only.
+builder.Services.AddOpenApi();
+app.MapOpenApi();                       // document at /openapi/v1.json
+
+if (app.Environment.IsDevelopment())
+{
+    // Scalar does not serve at /scalar by default; the prefix puts the UI at /scalar/v1
+    app.MapScalarApiReference(o => o.WithEndpointPrefix("/scalar/{documentName}"));
+}
+```
+Swashbuckle is not needed on net10.
 
 ## Global error handling (ProblemDetails)
 ```csharp

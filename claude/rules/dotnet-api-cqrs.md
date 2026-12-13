@@ -1,10 +1,10 @@
 ---
-description: .NET 8 API — clean architecture, EF Core, JWT, caching, and conventions
+description: .NET 10 API — clean architecture, EF Core, JWT, caching, and conventions
 globs: src/backend/**/*.cs
 alwaysApply: false
 ---
 
-# .NET 8 API Standards
+# .NET 10 API Standards
 
 ## Architecture layers (strict dependency direction)
 ```
@@ -37,7 +37,7 @@ Api          → depends on Application (never Infrastructure directly)
 - Use `[ApiController]` and route attributes; keep routes RESTful
 - Global exception handling via `ExceptionHandlerMiddleware`
 - FluentValidation errors surfaced via `ValidationExceptionFilter`
-- Scalar for API docs at `/scalar` (dev only)
+- Scalar for API docs at `/scalar/v1` (dev only) — `app.MapScalarApiReference(o => o.WithEndpointPrefix("/scalar/{documentName}"));`
 - Health checks at `/health` (postgres + redis)
 
 ## JWT
